@@ -1,0 +1,13 @@
+---
+# Keeps the pinned actions current, one pull request a week for all of
+# them, as brew tap-new sets a tap up.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns:
+          - "*"
