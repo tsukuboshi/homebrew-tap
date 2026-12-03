@@ -1,0 +1,77 @@
+---
+name: Update formula
+
+# Run by hand after a release of a formula's project. It reads the latest
+# release rather than being called from the project's release, so no token
+# that can write here has to live in another repository.
+on:
+  workflow_dispatch:
+    inputs:
+      formula:
+        description: Formula to point at its project's latest release
+        type: choice
+        required: true
+        # Add each formula whose url names a GitHub release asset; see
+        # .github/scripts/update-formula.sh.
+        options:
+          - ccdig
+
+permissions: {}
+
+# Otherwise brew install can run brew update first, which stashes changes
+# to the tap and resets it to the commit on GitHub.
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+  FORMULA: ${{ inputs.formula }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.formula }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Point the formula at the latest release
+    runs-on: macos-latest
+    permissions:
+      contents: write  # to commit the formula through the contents API
+    steps:
+      # Checks this tap out under Homebrew's Library/Taps.
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@ceec4e8419bb3c97ce96e9dda7738499ed5f869d  # 2026.11.14.1
+        # By default it puts the job's token, which can write here, in the
+        # environment of every later step, brew install and test included.
+        # Only the steps that set GH_TOKEN need it.
+        with:
+          brew-gh-api-token: ""
+      - name: Point the formula at the latest release
+        id: update
+        working-directory: ${{ steps.set-up-homebrew.outputs.repository-path }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/update-formula.sh "$FORMULA"
+      - name: Check the formula
+        if: steps.update.outputs.version != ''
+        # Homebrew refuses to load a formula from a tap no one has trusted.
+        run: |
+          brew trust --formula "tsukuboshi/tap/$FORMULA"
+          brew style tsukuboshi/tap
+          brew audit --strict --formula "tsukuboshi/tap/$FORMULA"
+          brew install --formula "tsukuboshi/tap/$FORMULA"
+          brew test "tsukuboshi/tap/$FORMULA"
+      # The contents API takes the blob that was checked out, and refuses
+      # the commit when the formula has changed on the branch since.
+      - name: Commit the formula
+        if: steps.update.outputs.version != ''
+        working-directory: ${{ steps.set-up-homebrew.outputs.repository-path }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.update.outputs.version }}
+        run: |
+          path="Formula/$FORMULA.rb"
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/$path" \
+            -f message="$FORMULA $VERSION" \
+            -f content="$(base64 < "$path")" \
+            -f sha="$(git rev-parse "HEAD:$path")" \
+            -f branch="$GITHUB_REF_NAME" \
+            --jq .commit.html_url

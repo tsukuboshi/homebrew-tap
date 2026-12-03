@@ -42,3 +42,8 @@ jobs:
             brew install --formula "$formula"
             brew test "$formula"
           done
+      - name: Lint the scripts
+        working-directory: ${{ steps.set-up-homebrew.outputs.repository-path }}
+        run: |
+          brew install shellcheck
+          shellcheck .github/scripts/*.sh

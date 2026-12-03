@@ -1,7 +1,8 @@
 class Ccdig < Formula
   desc "Pull shareable logs out of Claude Code session transcripts"
   homepage "https://github.com/tsukuboshi/ccdig"
-  # Homebrew reads the version from the url.
+  # .github/scripts/update-formula.sh rewrites the url and sha256 lines to
+  # point at a new release. Homebrew reads the version from the url.
   url "https://github.com/tsukuboshi/ccdig/releases/download/v0.0.9/ccdig-aarch64-apple-darwin.tar.gz"
   sha256 "05a826db290043b2af096af6a81035e428195d25e78d9d10bf30bf214922ddca"
   license "MIT"
