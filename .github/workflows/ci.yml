@@ -1,0 +1,44 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+# Otherwise brew install can run brew update first, which stashes changes
+# to the tap and resets it to the commit on GitHub.
+env:
+  HOMEBREW_NO_AUTO_UPDATE: 1
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  formula:
+    name: Check the formulae
+    # macos-latest is macOS on Apple silicon, which the formulae support.
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      # Checks this tap out under Homebrew's Library/Taps.
+      - name: Set up Homebrew
+        id: set-up-homebrew
+        uses: Homebrew/actions/setup-homebrew@ceec4e8419bb3c97ce96e9dda7738499ed5f869d  # 2026.11.14.1
+      # Homebrew refuses to load a formula from a tap no one has trusted.
+      # Here the formulae are the ones under review.
+      - run: brew trust --tap tsukuboshi/tap
+      - run: brew style tsukuboshi/tap
+      - run: brew audit --strict --tap tsukuboshi/tap
+      - name: Install and test each formula
+        working-directory: ${{ steps.set-up-homebrew.outputs.repository-path }}
+        run: |
+          for file in Formula/*.rb; do
+            formula="tsukuboshi/tap/$(basename "$file" .rb)"
+            brew install --formula "$formula"
+            brew test "$formula"
+          done
