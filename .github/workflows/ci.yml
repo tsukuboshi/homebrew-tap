@@ -28,7 +28,7 @@ jobs:
       # Checks this tap out under Homebrew's Library/Taps.
       - name: Set up Homebrew
         id: set-up-homebrew
-        uses: Homebrew/actions/setup-homebrew@ceec4e8419bb3c97ce96e9dda7738499ed5f869d  # 2026.11.14.1
+        uses: Homebrew/actions/setup-homebrew@b5774e604ae5b43db5b6eb59a831cb604f1ce660  # 2026.12.07.1
       # Homebrew refuses to load a formula from a tap no one has trusted.
       # Here the formulae are the ones under review.
       - run: brew trust --tap tsukuboshi/tap
