@@ -3,8 +3,8 @@ class Ccdig < Formula
   homepage "https://github.com/tsukuboshi/ccdig"
   # .github/scripts/update-formula.sh rewrites the url and sha256 lines to
   # point at a new release. Homebrew reads the version from the url.
-  url "https://github.com/tsukuboshi/ccdig/releases/download/v0.1.3/ccdig-aarch64-apple-darwin.tar.gz"
-  sha256 "d0fcd88d35408bd3366a78627cd5982c4038f0f88e25e5da3129ac70d945c595"
+  url "https://github.com/tsukuboshi/ccdig/releases/download/v0.1.4/ccdig-aarch64-apple-darwin.tar.gz"
+  sha256 "000dde951f78bf6b84d7abdc173a341188788c66df3376a5d551559508cc33bf"
   license "MIT"
 
   # Releases carry a binary for macOS on Apple silicon only.
